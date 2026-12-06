@@ -17,6 +17,15 @@ import type {
   LastExecution, Session, SessionDetail, SessionExerciseDetail, SetEntry,
 } from '../domain/types';
 
+/** Mais recente primeiro; empate no início desempata pelo término (ordem sempre estável). */
+function newestFirst(a: Session, b: Session): number {
+  return (
+    b.startedAt.localeCompare(a.startedAt) ||
+    (b.finishedAt ?? '').localeCompare(a.finishedAt ?? '') ||
+    b.id.localeCompare(a.id)
+  );
+}
+
 /* ------------------------------ Montagem ------------------------------ */
 
 async function loadDetail(session: Session): Promise<SessionDetail> {
@@ -188,6 +197,20 @@ export async function finishSession(sessionId: string, startHHMM: string, endHHM
   });
 }
 
+/** Corrige início e término de uma sessão já finalizada (edição explícita). */
+export async function updateFinishedTimes(sessionId: string, startHHMM: string, endHHMM: string): Promise<void> {
+  await db.transaction('rw', db.sessions, async () => {
+    const s = await db.sessions.get(sessionId);
+    if (!s || s.status !== 'finished') throw new Error('Sessão não encontrada.');
+    const startedAt = combineDateTime(s.date, startHHMM);
+    const finishedAt = combineDateTime(s.date, endHHMM);
+    if (new Date(finishedAt).getTime() <= new Date(startedAt).getTime()) {
+      throw new ValidationError('O término deve ser depois do início.');
+    }
+    await db.sessions.update(sessionId, { startedAt, finishedAt });
+  });
+}
+
 /** Descarta uma sessão em andamento (ex.: ficha iniciada por engano). */
 export async function discardSession(sessionId: string): Promise<void> {
   await db.transaction('rw', [db.sessions, db.sessionExercises, db.sets], async () => {
@@ -213,7 +236,7 @@ export async function getLastExecution(exerciseId: string): Promise<LastExecutio
     const session = await db.sessions.get(se.sessionId);
     if (session?.status === 'finished') candidates.push({ se, session });
   }
-  candidates.sort((a, b) => b.session.startedAt.localeCompare(a.session.startedAt));
+  candidates.sort((a, b) => newestFirst(a.session, b.session));
   for (const { se, session } of candidates) {
     const sets = (await db.sets.where('sessionExerciseId').equals(se.id).sortBy('order')).filter((s) => s.completed);
     if (sets.length > 0) {
@@ -240,9 +263,9 @@ export function useActiveSession(): SessionDetail | null | undefined {
 /** Sessão finalizada mais recente (para o resumo da tela inicial). */
 export function useLastFinishedSession(): SessionDetail | null | undefined {
   return useLiveQuery(async () => {
-    const all = await db.sessions.where('status').equals('finished').sortBy('startedAt');
-    const last = all[all.length - 1];
-    return last ? loadDetail(last) : null;
+    const all = await db.sessions.where('status').equals('finished').toArray();
+    all.sort(newestFirst);
+    return all[0] ? loadDetail(all[0]) : null;
   }, []);
 }
 
@@ -258,4 +281,20 @@ export function useLastExecutions(exerciseIds: string[]): Map<string, LastExecut
     return map;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
+}
+
+/** Sessões finalizadas, da mais recente para a mais antiga. */
+export function useFinishedSessions(): Session[] | undefined {
+  return useLiveQuery(async () => {
+    const all = await db.sessions.where('status').equals('finished').toArray();
+    return all.sort(newestFirst);
+  }, []);
+}
+
+/** Detalhe de uma sessão finalizada. null = não encontrada; undefined = carregando. */
+export function useFinishedSessionDetail(id: string): SessionDetail | null | undefined {
+  return useLiveQuery(async () => {
+    const s = await db.sessions.get(id);
+    return s && s.status === 'finished' ? loadDetail(s) : null;
+  }, [id]);
 }

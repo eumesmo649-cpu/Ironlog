@@ -130,3 +130,13 @@
   color: var(--text-3);
   font-weight: 400;
 }
+
+.edit-banner {
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}

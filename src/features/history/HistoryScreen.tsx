@@ -3,16 +3,18 @@ import { navigate, paths } from '../../app/router';
 import { ListRow } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/misc';
 import { ScreenHeader } from '../../components/layout/ScreenHeader';
-import { getFinishedSessions } from '../../data/demo';
+import { useFinishedSessions } from '../../db/sessionsRepo';
 import { durationMinutes } from '../../domain/session';
 import type { Session } from '../../domain/types';
 import { formatDateShort, formatDuration, formatMonthYear, formatTime } from '../../lib/format';
 import './history.css';
 
 export function HistoryScreen() {
-  const sessions = getFinishedSessions();
+  const sessions = useFinishedSessions();
 
-  // Agrupa por mês (lista já vem do mais recente para o mais antigo).
+  if (sessions === undefined) return <main className="screen" aria-busy="true" />;
+
+  // Agrupa por mês (a lista já vem do mais recente para o mais antigo).
   const groups: { month: string; items: Session[] }[] = [];
   for (const s of sessions) {
     const month = formatMonthYear(s.date);
@@ -23,9 +25,17 @@ export function HistoryScreen() {
 
   return (
     <main className="screen">
-      <ScreenHeader large title="Histórico" subtitle={`${sessions.length} sessões · dados de demonstração`} />
+      <ScreenHeader
+        large
+        title="Histórico"
+        subtitle={sessions.length === 0 ? undefined : `${sessions.length} ${sessions.length === 1 ? 'sessão' : 'sessões'}`}
+      />
       {sessions.length === 0 ? (
-        <EmptyState icon={<History size={28} />} title="Nenhum treino finalizado" text="Seus treinos aparecem aqui depois de finalizados." />
+        <EmptyState
+          icon={<History size={28} />}
+          title="Nenhum treino finalizado"
+          text="Seus treinos aparecem aqui depois de finalizados."
+        />
       ) : (
         groups.map((g) => (
           <section key={g.month} className="section">

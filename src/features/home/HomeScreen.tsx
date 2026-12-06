@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dumbbell, Play, Plus, Timer } from 'lucide-react';
+import { ChevronRight, Dumbbell, Play, Plus, Timer } from 'lucide-react';
 import { navigate, paths } from '../../app/router';
 import { Button } from '../../components/ui/Button';
 import { Card, ListRow } from '../../components/ui/Card';
@@ -95,6 +95,8 @@ export function HomeScreen() {
           <section className="section" aria-labelledby="ultima-title">
             <h2 id="ultima-title" className="section__title">Última sessão</h2>
             <ListRow
+              onClick={() => navigate(paths.historySession(last.id))}
+              trailing={<ChevronRight size={20} />}
               title={last.workoutName}
               subtitle={
                 <span className="last-summary">

@@ -231,3 +231,8 @@ button.set-row__prev:active {
   grid-template-columns: 1fr 1fr;
   gap: var(--sp-3);
 }
+
+.set-grid--noprev .set-grid__head,
+.set-grid--noprev .set-row {
+  grid-template-columns: 24px 1fr 1fr 48px;
+}

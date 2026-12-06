@@ -12,13 +12,15 @@ interface Props {
   index: number;
   exercise: SessionExerciseDetail;
   last: LastExecution | undefined;
+  /** false = oculta a referência da última execução (edição de sessão passada). */
+  showReference?: boolean;
   onSetChange: (setId: string, patch: Partial<SetEntry>) => void;
   onAddSet: () => void;
   onRemoveSet: () => void;
   onToggleSkip: () => void;
 }
 
-export function ExerciseCard({ index, exercise, last, onSetChange, onAddSet, onRemoveSet, onToggleSkip }: Props) {
+export function ExerciseCard({ index, exercise, last, showReference = true, onSetChange, onAddSet, onRemoveSet, onToggleSkip }: Props) {
   const progress = exerciseProgress(exercise);
   const inc = exercise.loadIncrementKg;
 
@@ -46,6 +48,7 @@ export function ExerciseCard({ index, exercise, last, onSetChange, onAddSet, onR
         <h3 className="ex-card__name">{exercise.exerciseName}</h3>
       </div>
 
+      {showReference && (
       <p className="ex-card__ref">
         {last ? (
           <>
@@ -56,22 +59,23 @@ export function ExerciseCard({ index, exercise, last, onSetChange, onAddSet, onR
           'Primeira vez registrando este exercício'
         )}
       </p>
+      )}
 
-      <div className="set-grid" role="table" aria-label={`Séries de ${exercise.exerciseName}`}>
+      <div className={`set-grid ${showReference ? '' : 'set-grid--noprev'}`} role="table" aria-label={`Séries de ${exercise.exerciseName}`}>
         <div className="set-grid__head" role="row">
           <span role="columnheader" aria-label="Série">#</span>
-          <span role="columnheader">{last ? 'Anterior' : ''}</span>
+          {showReference && <span role="columnheader">{last ? 'Anterior' : ''}</span>}
           <span role="columnheader">kg</span>
           <span role="columnheader">Reps</span>
           <span role="columnheader" className="sr-only">Concluída</span>
         </div>
         {exercise.sets.map((set, i) => {
-          const prev = last?.sets[i];
+          const prev = showReference ? last?.sets[i] : undefined;
           const sug = suggestWeight(prev?.weightKg, inc);
           return (
             <div key={set.id} className={`set-row ${set.completed ? 'is-done' : ''}`} role="row">
               <span className="set-row__n num" role="cell">{i + 1}</span>
-              <span role="cell" className="set-row__prev-cell">
+              {showReference && <span role="cell" className="set-row__prev-cell">
                 {prev ? (
                   <button
                     type="button"
@@ -87,7 +91,7 @@ export function ExerciseCard({ index, exercise, last, onSetChange, onAddSet, onR
                 ) : (
                   <span className="set-row__prev set-row__prev--empty">—</span>
                 )}
-              </span>
+              </span>}
               <span role="cell">
                 <NumberInput
                   kind="decimal"

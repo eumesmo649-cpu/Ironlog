@@ -1,22 +1,35 @@
-import { Pencil } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Clock, Pencil } from 'lucide-react';
 import { goBack, paths } from '../../app/router';
-import { Button } from '../../components/ui/Button';
+import { useAction } from '../../app/useAction';
+import { Button, IconButton } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge, EmptyState, Tag } from '../../components/ui/misc';
 import { ScreenHeader } from '../../components/layout/ScreenHeader';
-import { useToast } from '../../components/layout/Toast';
-import { getSessionDetail } from '../../data/demo';
+import {
+  addSet, removeLastSet, setSkipped, updateFinishedTimes, updateSet, useFinishedSessionDetail,
+} from '../../db/sessionsRepo';
 import { durationMinutes, summarizeSession } from '../../domain/session';
 import { formatDate, formatDuration, formatKg, formatTime } from '../../lib/format';
+import { ExerciseCard } from '../session/ExerciseCard';
+import { FinishedTimesSheet } from '../session/TimeSheets';
 import './history.css';
 
-/** Visualização somente leitura de uma sessão finalizada. */
+/**
+ * Sessão finalizada. Por padrão é SOMENTE LEITURA: não há campos editáveis,
+ * então nada muda por toque acidental. Corrigir registros exige tocar em
+ * "Editar registro" (ação explícita).
+ */
 export function HistoryDetailScreen({ id }: { id: string }) {
-  const toast = useToast();
-  const s = getSessionDetail(id);
+  const run = useAction();
+  const s = useFinishedSessionDetail(id);
+  const [editing, setEditing] = useState(false);
+  const [timesOpen, setTimesOpen] = useState(false);
   const back = () => goBack(paths.history());
 
-  if (!s || s.status !== 'finished') {
+  if (s === undefined) return <main className="screen" aria-busy="true" />;
+
+  if (s === null) {
     return (
       <main className="screen">
         <ScreenHeader title="Sessão" onBack={back} />
@@ -29,8 +42,25 @@ export function HistoryDetailScreen({ id }: { id: string }) {
   const mins = s.finishedAt ? durationMinutes(s.startedAt, s.finishedAt) : 0;
 
   return (
-    <main className="screen">
-      <ScreenHeader title={s.workoutName} subtitle={formatDate(s.date)} onBack={back} />
+    <main className="screen screen--with-cta">
+      <ScreenHeader
+        title={s.workoutName}
+        subtitle={formatDate(s.date)}
+        onBack={back}
+        actions={
+          editing && (
+            <IconButton label="Corrigir horários" onClick={() => setTimesOpen(true)}>
+              <Clock size={20} />
+            </IconButton>
+          )
+        }
+      />
+
+      {editing && (
+        <p className="edit-banner" role="status">
+          Modo de edição: as alterações são salvas na hora.
+        </p>
+      )}
 
       <Card className="hist-stats">
         <Stat label="Início" value={formatTime(s.startedAt)} />
@@ -44,44 +74,74 @@ export function HistoryDetailScreen({ id }: { id: string }) {
       </p>
 
       <div className="stack">
-        {s.exercises.map((ex, i) => (
-          <article key={ex.id} className={`hist-ex ${ex.skipped ? 'hist-ex--skipped' : ''}`}>
-            <div className="hist-ex__head">
-              <Badge>{i + 1}</Badge>
-              <h3 className="hist-ex__name">{ex.exerciseName}</h3>
-              {ex.skipped && <Tag>Pulado</Tag>}
-            </div>
-            {!ex.skipped && (
-              ex.sets.length === 0 ? (
-                <p className="muted hist-ex__none">Nenhuma série registrada</p>
-              ) : (
-                <table className="hist-sets">
-                  <thead>
-                    <tr>
-                      <th>Série</th>
-                      <th>Carga</th>
-                      <th>Reps</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ex.sets.map((set, j) => (
-                      <tr key={set.id} className={set.completed ? '' : 'is-incomplete'}>
-                        <td className="num">{j + 1}</td>
-                        <td className="num">{formatKg(set.weightKg)} kg</td>
-                        <td className="num">{set.reps ?? '—'}</td>
+        {s.exercises.map((ex, i) =>
+          editing ? (
+            <ExerciseCard
+              key={ex.id}
+              index={i}
+              exercise={ex}
+              last={undefined}
+              showReference={false}
+              onSetChange={(setId, patch) => void run(() => updateSet(setId, patch))}
+              onAddSet={() => void run(() => addSet(ex.id))}
+              onRemoveSet={() => void run(() => removeLastSet(ex.id))}
+              onToggleSkip={() => void run(() => setSkipped(ex.id, !ex.skipped))}
+            />
+          ) : (
+            <article key={ex.id} className={`hist-ex ${ex.skipped ? 'hist-ex--skipped' : ''}`}>
+              <div className="hist-ex__head">
+                <Badge>{i + 1}</Badge>
+                <h3 className="hist-ex__name">{ex.exerciseName}</h3>
+                {ex.skipped && <Tag>Pulado</Tag>}
+              </div>
+              {!ex.skipped &&
+                (ex.sets.length === 0 ? (
+                  <p className="muted hist-ex__none">Nenhuma série registrada</p>
+                ) : (
+                  <table className="hist-sets">
+                    <thead>
+                      <tr>
+                        <th>Série</th>
+                        <th>Carga</th>
+                        <th>Reps</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )
-            )}
-          </article>
-        ))}
+                    </thead>
+                    <tbody>
+                      {ex.sets.map((set, j) => (
+                        <tr key={set.id} className={set.completed ? '' : 'is-incomplete'}>
+                          <td className="num">{j + 1}</td>
+                          <td className="num">{formatKg(set.weightKg)} kg</td>
+                          <td className="num">{set.reps ?? '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ))}
+            </article>
+          ),
+        )}
       </div>
 
-      <Button variant="secondary" block icon={<Pencil size={18} />} onClick={() => toast('Edição de sessões passadas será implementada na Etapa 4.')}>
-        Editar registro
-      </Button>
+      <div className="cta-bar cta-bar--above-nav">
+        {editing ? (
+          <Button variant="primary" size="lg" block icon={<Check size={20} />} onClick={() => setEditing(false)}>
+            Concluir edição
+          </Button>
+        ) : (
+          <Button variant="secondary" size="lg" block icon={<Pencil size={18} />} onClick={() => setEditing(true)}>
+            Editar registro
+          </Button>
+        )}
+      </div>
+
+      {timesOpen && s.finishedAt && (
+        <FinishedTimesSheet
+          startedAt={s.startedAt}
+          finishedAt={s.finishedAt}
+          onClose={() => setTimesOpen(false)}
+          onSave={(a, b) => run(() => updateFinishedTimes(s.id, a, b))}
+        />
+      )}
     </main>
   );
 }

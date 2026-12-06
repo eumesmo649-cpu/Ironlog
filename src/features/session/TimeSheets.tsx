@@ -93,3 +93,39 @@ export function FinishSheet({ startedAt, summary, onClose, onFinish }: {
     </Sheet>
   );
 }
+
+/** Corrige início e término de uma sessão finalizada. */
+export function FinishedTimesSheet({ startedAt, finishedAt, onClose, onSave }: {
+  startedAt: string;
+  finishedAt: string;
+  onClose: () => void;
+  onSave: (startHHMM: string, endHHMM: string) => Promise<boolean>;
+}) {
+  const [start, setStart] = useState(formatTime(startedAt));
+  const [end, setEnd] = useState(formatTime(finishedAt));
+  const [busy, setBusy] = useState(false);
+  return (
+    <Sheet
+      open
+      title="Corrigir horários"
+      onClose={onClose}
+      autoFocus={false}
+      onSubmit={async () => {
+        setBusy(true);
+        const ok = await onSave(start, end);
+        setBusy(false);
+        if (ok) onClose();
+      }}
+      footer={
+        <Button type="submit" variant="primary" size="lg" block disabled={busy || !start || !end}>
+          Salvar
+        </Button>
+      }
+    >
+      <div className="time-pair">
+        <TimeField label="Início" value={start} onChange={setStart} />
+        <TimeField label="Término" value={end} onChange={setEnd} />
+      </div>
+    </Sheet>
+  );
+}
