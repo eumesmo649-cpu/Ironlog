@@ -225,3 +225,9 @@ button.set-row__prev:active {
   border-color: var(--accent);
   color: var(--on-accent);
 }
+
+.time-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}

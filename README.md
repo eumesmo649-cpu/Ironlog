@@ -59,13 +59,18 @@ Exercício pulado (`skipped: true`) é diferente de exercício sem séries concl
 | Persistência de fichas/exercícios adiantada para a Etapa 2 | Evita perder o cadastro ao fechar o app; sessões e histórico ainda usam dados de demonstração até as Etapas 3–5. |
 | Reordenar com setas ↑↓ | Mais preciso que arrastar, com uma mão. |
 | Excluir ficha/exercício não altera o histórico | Sessões guardam cópia dos nomes. |
+| Cada toque grava no IndexedDB; a tela só reflete o banco (`useLiveQuery`) | Fechar o app a qualquer momento não perde nada; não depende do estado do React. |
+| Só uma sessão em andamento por vez | Evita registros duplicados; o Início oferece "Continuar treino". |
+| "Finalizar treino" abre painel com início/término editáveis | Finalização explícita e correção de horário esquecido no mesmo passo. |
+| "Descartar treino" (com confirmação) na sessão em andamento | Não está na especificação, mas sem ele uma ficha iniciada por engano só poderia ser finalizada e poluiria o histórico. Remove só sessão em andamento. |
+| Última execução = sessão finalizada mais recente com série concluída; exercício pulado não conta | Referência confiável; ligada pelo `exerciseId`, então continua valendo após renomear. |
 | Sem dia da semana associado às fichas | Opcional na especificação; a ficha é escolhida livremente e a sessão usa a data real. |
 
 ## Etapas
 
 - [x] **Etapa 1** — Estrutura, identidade visual, navegação e telas com dados de demonstração
 - [x] **Etapa 2** — Fichas e exercícios (CRUD, ordenação com setas, IndexedDB)
-- [ ] Etapa 3 — Registro de treinos
+- [x] **Etapa 3** — Registro de treinos (sessão salva a cada toque, retomável, finalizar com horários)
 - [ ] Etapa 4 — Histórico e progressão
 - [ ] Etapa 5 — Persistência (IndexedDB) e backups JSON
 - [ ] Etapa 6 — PWA, offline e testes

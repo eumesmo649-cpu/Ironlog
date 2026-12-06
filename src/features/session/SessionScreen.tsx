@@ -1,50 +1,58 @@
 import { useState } from 'react';
-import { Clock, Flag } from 'lucide-react';
-import { goBack, paths } from '../../app/router';
+import { Clock, Flag, Trash2 } from 'lucide-react';
+import { goBack, navigate, paths } from '../../app/router';
+import { useAction } from '../../app/useAction';
 import { Button, IconButton } from '../../components/ui/Button';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { EmptyState } from '../../components/ui/misc';
 import { ScreenHeader } from '../../components/layout/ScreenHeader';
-import { useToast } from '../../components/layout/Toast';
-import { getActiveSession, getLastExecution } from '../../data/demo';
+import {
+  addSet, discardSession, finishSession, removeLastSet, setSkipped, updateSet, updateStartTime,
+  useActiveSession, useLastExecutions,
+} from '../../db/sessionsRepo';
 import { durationMinutes, exerciseProgress } from '../../domain/session';
-import type { SessionDetail, SetEntry } from '../../domain/types';
 import { formatDuration, formatTime } from '../../lib/format';
 import { useNow } from '../../lib/useNow';
 import { ExerciseCard } from './ExerciseCard';
+import { FinishSheet, StartTimeSheet } from './TimeSheets';
 import './session.css';
 
+type Panel = 'none' | 'startTime' | 'finish' | 'discard';
+
 /**
- * Tela de registro da sessão.
- * Etapa 1: edita uma cópia em memória dos dados de demonstração.
- * A persistência automática a cada alteração entra nas próximas etapas.
+ * Tela de registro da sessão em andamento.
+ * Não guarda dados em memória: cada toque grava no IndexedDB e a tela reflete o banco.
  */
 export function SessionScreen() {
-  const toast = useToast();
+  const run = useAction();
   const now = useNow(30_000);
-  const [session, setSession] = useState<SessionDetail | undefined>(() => getActiveSession());
+  const session = useActiveSession();
+  const lastExecs = useLastExecutions(session ? session.exercises.map((e) => e.exerciseId) : []);
+  const [panel, setPanel] = useState<Panel>('none');
+  const close = () => setPanel('none');
   const back = () => goBack(paths.home());
 
-  if (!session) {
+  if (session === undefined) return <main className="screen screen--full" aria-busy="true" />;
+
+  if (session === null) {
     return (
       <main className="screen screen--full">
-        <ScreenHeader title="Treino" onBack={back} />
+        <ScreenHeader title="Treino" onBack={() => navigate(paths.home(), { replace: true })} />
         <EmptyState title="Nenhum treino em andamento" text="Escolha uma ficha na tela inicial para começar." />
       </main>
     );
   }
 
-  const updateExercise = (exId: string, fn: (sets: SetEntry[], skipped: boolean) => { sets?: SetEntry[]; skipped?: boolean }) =>
-    setSession((s) =>
-      s && {
-        ...s,
-        exercises: s.exercises.map((e) => (e.id === exId ? { ...e, ...fn(e.sets, e.skipped) } : e)),
-      },
-    );
-
+  const total = session.exercises.length;
   const doneCount = session.exercises.filter((e) => {
     const p = exerciseProgress(e);
     return p === 'done' || p === 'skipped';
   }).length;
+  const pending = total - doneCount;
+  const finishSummary =
+    pending === 0
+      ? 'Todos os exercícios estão concluídos ou pulados.'
+      : `${pending} exercício${pending > 1 ? 's' : ''} ainda sem todas as séries concluídas. Ficam registrados como estão.`;
 
   return (
     <>
@@ -55,18 +63,23 @@ export function SessionScreen() {
             subtitle={
               <span className="num">
                 Início {formatTime(session.startedAt)} · {formatDuration(durationMinutes(session.startedAt, now.toISOString()))} ·{' '}
-                {doneCount}/{session.exercises.length} exercícios
+                {doneCount}/{total} exercícios
               </span>
             }
             onBack={back}
             actions={
-              <IconButton label="Corrigir horário de início" onClick={() => toast('Correção de horário será implementada na Etapa 3.')}>
-                <Clock size={20} />
-              </IconButton>
+              <>
+                <IconButton label="Corrigir horário de início" onClick={() => setPanel('startTime')}>
+                  <Clock size={20} />
+                </IconButton>
+                <IconButton label="Descartar treino" onClick={() => setPanel('discard')}>
+                  <Trash2 size={20} />
+                </IconButton>
+              </>
             }
           />
           <div className="session__progress" aria-hidden>
-            <span style={{ width: `${(doneCount / Math.max(1, session.exercises.length)) * 100}%` }} />
+            <span style={{ width: `${(doneCount / Math.max(1, total)) * 100}%` }} />
           </div>
         </div>
 
@@ -75,43 +88,56 @@ export function SessionScreen() {
             key={ex.id}
             index={i}
             exercise={ex}
-            last={getLastExecution(ex.exerciseId)}
-            onSetChange={(setId, patch) =>
-              updateExercise(ex.id, (sets) => ({ sets: sets.map((s) => (s.id === setId ? { ...s, ...patch } : s)) }))
-            }
-            onAddSet={() =>
-              updateExercise(ex.id, (sets) => ({
-                sets: [
-                  ...sets,
-                  {
-                    id: crypto.randomUUID(),
-                    sessionId: session.id,
-                    sessionExerciseId: ex.id,
-                    order: sets.length,
-                    weightKg: null,
-                    reps: null,
-                    completed: false,
-                  },
-                ],
-              }))
-            }
-            onRemoveSet={() => updateExercise(ex.id, (sets) => ({ sets: sets.slice(0, -1) }))}
-            onToggleSkip={() => updateExercise(ex.id, (_s, skipped) => ({ skipped: !skipped }))}
+            last={lastExecs?.get(ex.exerciseId)}
+            onSetChange={(setId, patch) => void run(() => updateSet(setId, patch))}
+            onAddSet={() => void run(() => addSet(ex.id))}
+            onRemoveSet={() => void run(() => removeLastSet(ex.id))}
+            onToggleSkip={() => void run(() => setSkipped(ex.id, !ex.skipped))}
           />
         ))}
       </main>
 
       <div className="cta-bar cta-bar--bottom">
-        <Button
-          variant="primary"
-          size="lg"
-          block
-          icon={<Flag size={20} />}
-          onClick={() => toast('Finalização de sessão será implementada na Etapa 3.')}
-        >
+        <Button variant="primary" size="lg" block icon={<Flag size={20} />} onClick={() => setPanel('finish')}>
           Finalizar treino
         </Button>
       </div>
+
+      {panel === 'startTime' && (
+        <StartTimeSheet
+          startedAt={session.startedAt}
+          onClose={close}
+          onSave={(hhmm) => run(() => updateStartTime(session.id, hhmm))}
+        />
+      )}
+
+      {panel === 'finish' && (
+        <FinishSheet
+          startedAt={session.startedAt}
+          summary={finishSummary}
+          onClose={close}
+          onFinish={async (s, e) => {
+            const ok = await run(() => finishSession(session.id, s, e), 'Treino finalizado');
+            if (ok) navigate(paths.home(), { replace: true });
+            return ok;
+          }}
+        />
+      )}
+
+      <ConfirmDialog
+        open={panel === 'discard'}
+        title="Descartar este treino?"
+        danger
+        confirmLabel="Descartar treino"
+        message="Tudo o que foi registrado nesta sessão será apagado e ela não entrará no histórico. Use apenas se iniciou a ficha por engano."
+        onClose={close}
+        onConfirm={async () => {
+          if (await run(() => discardSession(session.id), 'Treino descartado')) {
+            close();
+            navigate(paths.home(), { replace: true });
+          }
+        }}
+      />
     </>
   );
 }

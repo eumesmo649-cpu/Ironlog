@@ -1,23 +1,24 @@
 import { useState } from 'react';
-import { Dumbbell, Play, Plus } from 'lucide-react';
+import { Dumbbell, Play, Plus, Timer } from 'lucide-react';
 import { navigate, paths } from '../../app/router';
 import { Button } from '../../components/ui/Button';
-import { ListRow } from '../../components/ui/Card';
-import { EmptyState, Wordmark } from '../../components/ui/misc';
-import { useToast } from '../../components/layout/Toast';
+import { Card, ListRow } from '../../components/ui/Card';
+import { EmptyState, Tag, Wordmark } from '../../components/ui/misc';
+import { useAction } from '../../app/useAction';
+import { startSession, useActiveSession, useLastFinishedSession } from '../../db/sessionsRepo';
 import { useExerciseCounts, useWorkouts } from '../../db/workoutsRepo';
+import { durationMinutes, summarizeSession } from '../../domain/session';
+import { formatDateShort, formatDuration, formatTime } from '../../lib/format';
 import { useNow } from '../../lib/useNow';
 import './home.css';
 
 const DATE_FMT = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 
-/*
- * Etapa 2: fichas reais (IndexedDB).
- * O card de treino em andamento e o resumo da última sessão voltam na
- * Etapa 3, quando as sessões passarem a ser gravadas de verdade.
- */
+/** Início: continuar treino em andamento, escolher ficha e ver a última sessão. */
 export function HomeScreen() {
-  const toast = useToast();
+  const run = useAction();
+  const active = useActiveSession();
+  const last = useLastFinishedSession();
   const now = useNow(60_000);
   const workouts = useWorkouts();
   const counts = useExerciseCounts();
@@ -35,6 +36,27 @@ export function HomeScreen() {
           <Wordmark size={26} />
           <p className="home-header__date">{today.charAt(0).toUpperCase() + today.slice(1)}</p>
         </header>
+
+        {active && (
+          <Card tone="accent" className="active-card">
+            <div className="active-card__top">
+              <Tag tone="accent">
+                <span className="pulse" aria-hidden /> Em andamento
+              </Tag>
+              <span className="active-card__time num">
+                <Timer size={14} /> {formatDuration(durationMinutes(active.startedAt, now.toISOString()))}
+              </span>
+            </div>
+            <p className="active-card__name">{active.workoutName}</p>
+            <p className="active-card__meta">
+              Iniciado às <span className="num">{formatTime(active.startedAt)}</span> ·{' '}
+              {summarizeSession(active).completedSets} séries concluídas
+            </p>
+            <Button variant="primary" block icon={<Play size={18} fill="currentColor" />} onClick={() => navigate(paths.session())}>
+              Continuar treino
+            </Button>
+          </Card>
+        )}
 
         {workouts === undefined ? null : !hasWorkouts ? (
           <EmptyState
@@ -68,6 +90,30 @@ export function HomeScreen() {
             </div>
           </section>
         )}
+
+        {last && (
+          <section className="section" aria-labelledby="ultima-title">
+            <h2 id="ultima-title" className="section__title">Última sessão</h2>
+            <ListRow
+              title={last.workoutName}
+              subtitle={
+                <span className="last-summary">
+                  <span>
+                    {formatDateShort(last.date)} ·{' '}
+                    <span className="num">
+                      {formatTime(last.startedAt)}–{last.finishedAt && formatTime(last.finishedAt)}
+                    </span>{' '}
+                    · {last.finishedAt && formatDuration(durationMinutes(last.startedAt, last.finishedAt))}
+                  </span>
+                  <span>
+                    {summarizeSession(last).performed} de {summarizeSession(last).total} exercícios
+                    {summarizeSession(last).skipped > 0 && <> · {summarizeSession(last).skipped} pulado(s)</>}
+                  </span>
+                </span>
+              }
+            />
+          </section>
+        )}
       </main>
 
       {hasWorkouts && (
@@ -76,11 +122,14 @@ export function HomeScreen() {
             variant="primary"
             size="lg"
             block
-            disabled={!selected || selectedCount === 0}
+            disabled={!!active || !selected || selectedCount === 0}
             icon={<Play size={20} fill="currentColor" />}
-            onClick={() => toast('O registro do treino será implementado na Etapa 3.')}
+            onClick={async () => {
+              if (!selected) return;
+              if (await run(() => startSession(selected.id))) navigate(paths.session());
+            }}
           >
-            {!selected ? 'Selecione uma ficha' : selectedCount === 0 ? 'Ficha sem exercícios' : `Iniciar ${selected.name}`}
+            {active ? 'Treino em andamento' : !selected ? 'Selecione uma ficha' : selectedCount === 0 ? 'Ficha sem exercícios' : `Iniciar ${selected.name}`}
           </Button>
         </div>
       )}
