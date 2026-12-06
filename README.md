@@ -63,6 +63,11 @@ Exercício pulado (`skipped: true`) é diferente de exercício sem séries concl
 | "Descartar treino" (com confirmação) na sessão em andamento | Não está na especificação, mas sem ele uma ficha iniciada por engano só poderia ser finalizada e poluiria o histórico. Remove só sessão em andamento. |
 | Última execução = sessão finalizada mais recente com série concluída; exercício pulado não conta | Referência confiável; ligada pelo `exerciseId`, então continua valendo após renomear. |
 | Histórico somente leitura; edição só após tocar em "Editar registro" | Impede alterar dados por toque acidental. Na edição a referência da última execução é ocultada. |
+| Backup JSON versionado (`format`, `version`) com todas as tabelas | Permite evoluir o formato sem quebrar backups antigos; versão mais nova que o app é recusada. |
+| Restaurar = validar tudo antes, depois substituir em UMA transação | Sem importação parcial: se algo falhar, o IndexedDB desfaz e os dados atuais ficam intactos. Sem mesclar, logo sem duplicar. |
+| Validação inclui integridade referencial (fichas, sessões, séries) e ids únicos | Impede restaurar um arquivo que deixaria o banco inconsistente. |
+| Confirmação mostra o conteúdo do arquivo vs. o aparelho e oferece "Salvar backup atual antes" | Restaurar é destrutivo; o usuário vê o impacto e pode se proteger. |
+| Sem token do GitHub no frontend | Backup remoto automático exigiria um intermediário seguro (função serverless); fica para o futuro. O código já isola backup em `src/db/backup.ts`. |
 | Sem dia da semana associado às fichas | Opcional na especificação; a ficha é escolhida livremente e a sessão usa a data real. |
 
 ## Etapas
@@ -71,5 +76,5 @@ Exercício pulado (`skipped: true`) é diferente de exercício sem séries concl
 - [x] **Etapa 2** — Fichas e exercícios (CRUD, ordenação com setas, IndexedDB)
 - [x] **Etapa 3** — Registro de treinos (sessão salva a cada toque, retomável, finalizar com horários)
 - [x] **Etapa 4** — Histórico real, edição explícita de sessões passadas, referência e sugestão de progressão
-- [ ] Etapa 5 — Persistência (IndexedDB) e backups JSON
+- [x] **Etapa 5** — Persistência completa, exportação e restauração JSON
 - [ ] Etapa 6 — PWA, offline e testes

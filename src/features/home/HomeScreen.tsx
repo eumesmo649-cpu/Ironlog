@@ -50,7 +50,8 @@ export function HomeScreen() {
             <p className="active-card__name">{active.workoutName}</p>
             <p className="active-card__meta">
               Iniciado às <span className="num">{formatTime(active.startedAt)}</span> ·{' '}
-              {summarizeSession(active).completedSets} séries concluídas
+              {summarizeSession(active).completedSets}{' '}
+              {summarizeSession(active).completedSets === 1 ? 'série concluída' : 'séries concluídas'}
             </p>
             <Button variant="primary" block icon={<Play size={18} fill="currentColor" />} onClick={() => navigate(paths.session())}>
               Continuar treino
