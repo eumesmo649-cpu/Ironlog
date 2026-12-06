@@ -23,6 +23,7 @@ src/
     layout/       ScreenHeader, BottomNav, Toast
   domain/         Modelos (types.ts) e regras de negócio puras
                   (progressão de carga, resumo e duração de sessão)
+  db/             Dexie (IndexedDB): schema e repositório de fichas/exercícios
   data/           demo.ts — dados de demonstração da Etapa 1
                   (será substituído pela persistência IndexedDB/Dexie)
   features/       Uma pasta por tela: home, workouts, session, history, settings
@@ -55,12 +56,15 @@ Exercício pulado (`skipped: true`) é diferente de exercício sem séries concl
 | Tocar no valor "Anterior" copia carga e reps para a série | Registro com um toque, sem preencher nada automaticamente. |
 | Sugestão de progressão só visual (↗ valor em laranja) | Nunca altera os campos; o usuário decide. |
 | Remover série remove a última | Simples e previsível com uma mão; valores de qualquer série podem ser corrigidos. |
+| Persistência de fichas/exercícios adiantada para a Etapa 2 | Evita perder o cadastro ao fechar o app; sessões e histórico ainda usam dados de demonstração até as Etapas 3–5. |
+| Reordenar com setas ↑↓ | Mais preciso que arrastar, com uma mão. |
+| Excluir ficha/exercício não altera o histórico | Sessões guardam cópia dos nomes. |
 | Sem dia da semana associado às fichas | Opcional na especificação; a ficha é escolhida livremente e a sessão usa a data real. |
 
 ## Etapas
 
 - [x] **Etapa 1** — Estrutura, identidade visual, navegação e telas com dados de demonstração
-- [ ] Etapa 2 — Fichas e exercícios (CRUD, ordenação)
+- [x] **Etapa 2** — Fichas e exercícios (CRUD, ordenação com setas, IndexedDB)
 - [ ] Etapa 3 — Registro de treinos
 - [ ] Etapa 4 — Histórico e progressão
 - [ ] Etapa 5 — Persistência (IndexedDB) e backups JSON

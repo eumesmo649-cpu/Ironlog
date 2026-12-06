@@ -66,3 +66,22 @@
   color: var(--text-3);
   flex-shrink: 0;
 }
+
+.reorder-btns {
+  display: flex;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+}
+
+.reorder-btns .icon-btn:disabled {
+  opacity: 0.3;
+}
+
+.exercise-list.is-reordering {
+  border-color: var(--accent-line);
+}
+
+.confirm-name {
+  color: var(--text);
+  font-weight: 600;
+}

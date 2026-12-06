@@ -23,7 +23,7 @@ export function HistoryScreen() {
 
   return (
     <main className="screen">
-      <ScreenHeader large title="Histórico" subtitle={`${sessions.length} sessões finalizadas`} />
+      <ScreenHeader large title="Histórico" subtitle={`${sessions.length} sessões · dados de demonstração`} />
       {sessions.length === 0 ? (
         <EmptyState icon={<History size={28} />} title="Nenhum treino finalizado" text="Seus treinos aparecem aqui depois de finalizados." />
       ) : (

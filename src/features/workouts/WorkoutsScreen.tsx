@@ -1,17 +1,29 @@
+import { useState } from 'react';
 import { ChevronRight, Dumbbell, Plus } from 'lucide-react';
 import { navigate, paths } from '../../app/router';
+import { useAction } from '../../app/useAction';
 import { Button } from '../../components/ui/Button';
 import { ListRow } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/misc';
 import { ScreenHeader } from '../../components/layout/ScreenHeader';
-import { useToast } from '../../components/layout/Toast';
-import { getExercises, getWorkouts } from '../../data/demo';
+import { createWorkout, useExerciseCounts, useWorkouts } from '../../db/workoutsRepo';
+import { WorkoutNameSheet } from './WorkoutNameSheet';
 import './workouts.css';
 
 export function WorkoutsScreen() {
-  const toast = useToast();
-  const workouts = getWorkouts();
-  const soon = () => toast('Cadastro de fichas será implementado na Etapa 2.');
+  const run = useAction();
+  const workouts = useWorkouts();
+  const counts = useExerciseCounts();
+  const [creating, setCreating] = useState(false);
+
+  const create = async (name: string) => {
+    let id = '';
+    const ok = await run(async () => {
+      id = await createWorkout(name);
+    });
+    if (ok) navigate(paths.workout(id));
+    return ok;
+  };
 
   return (
     <main className="screen">
@@ -19,35 +31,44 @@ export function WorkoutsScreen() {
         large
         title="Fichas"
         actions={
-          <Button variant="primary" size="sm" icon={<Plus size={18} />} onClick={soon}>
-            Nova ficha
-          </Button>
+          workouts && workouts.length > 0 && (
+            <Button variant="primary" size="sm" icon={<Plus size={18} />} onClick={() => setCreating(true)}>
+              Nova ficha
+            </Button>
+          )
         }
       />
-      {workouts.length === 0 ? (
-        <EmptyState icon={<Dumbbell size={28} />} title="Nenhuma ficha" text="Crie fichas como Peito, Costas ou Pernas." />
+
+      {workouts === undefined ? null : workouts.length === 0 ? (
+        <EmptyState
+          icon={<Dumbbell size={28} />}
+          title="Nenhuma ficha ainda"
+          text="Crie fichas como Peito, Costas ou Pernas e adicione os exercícios de cada uma."
+          action={
+            <Button variant="primary" icon={<Plus size={18} />} onClick={() => setCreating(true)}>
+              Criar primeira ficha
+            </Button>
+          }
+        />
       ) : (
         <div className="stack">
           {workouts.map((w) => {
-            const exs = getExercises(w.id);
+            const n = counts?.get(w.id) ?? 0;
             return (
               <ListRow
                 key={w.id}
                 onClick={() => navigate(paths.workout(w.id))}
-                leading={<span className="workout-initial">{w.name.charAt(0)}</span>}
+                leading={<span className="workout-initial">{w.name.charAt(0).toUpperCase()}</span>}
                 title={w.name}
-                subtitle={exs.map((e) => e.name).slice(0, 3).join(' · ') + (exs.length > 3 ? '…' : '')}
-                trailing={
-                  <>
-                    <span className="num workout-count">{exs.length}</span>
-                    <ChevronRight size={20} />
-                  </>
-                }
+                subtitle={n === 0 ? 'Sem exercícios' : `${n} exercício${n > 1 ? 's' : ''}`}
+                trailing={<ChevronRight size={20} />}
               />
             );
           })}
         </div>
       )}
+
+      {creating && <WorkoutNameSheet open mode="create" onClose={() => setCreating(false)} onSave={create} />}
     </main>
   );
 }

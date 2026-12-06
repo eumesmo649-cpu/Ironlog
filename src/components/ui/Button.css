@@ -103,3 +103,7 @@
 .icon-btn:active {
   background: var(--surface-3);
 }
+
+.btn--danger-text {
+  color: var(--danger);
+}
