@@ -1,0 +1,16 @@
+.set-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-note {
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  padding: 0 var(--sp-1);
+}

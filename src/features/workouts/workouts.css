@@ -1,0 +1,68 @@
+.workout-initial {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: var(--fs-lg);
+}
+
+.workout-count {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.exercise-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.exercise-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.exercise-item {
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  text-align: left;
+}
+
+.exercise-item:active {
+  background: var(--surface-2);
+}
+
+.exercise-item__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.exercise-item__name {
+  font-weight: 600;
+}
+
+.exercise-item__meta {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.exercise-item__edit {
+  color: var(--text-3);
+  flex-shrink: 0;
+}

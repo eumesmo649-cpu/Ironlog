@@ -1,0 +1,147 @@
+/* ------------------------------ Cabeçalho ------------------------------ */
+.screen-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 56px;
+}
+
+.screen-header--large {
+  min-height: 64px;
+  padding-top: var(--sp-2);
+}
+
+.screen-header__back {
+  margin-left: -10px;
+}
+
+.screen-header__titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.screen-header__title {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.screen-header--large .screen-header__title {
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.screen-header__subtitle {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  margin-top: 2px;
+}
+
+.screen-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+/* ---------------------------- Navegação inferior ---------------------------- */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: rgba(17, 17, 17, 0.96);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+
+.bottom-nav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--text-3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  position: relative;
+}
+
+.bottom-nav__item.is-active {
+  color: var(--text);
+}
+
+.bottom-nav__item.is-active svg {
+  color: var(--accent);
+}
+
+.bottom-nav__item.is-active::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* ------------------------------ Barra de ação fixa ------------------------------ */
+.cta-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: var(--sp-3) var(--gutter);
+  background: linear-gradient(to top, var(--bg) 70%, rgba(17, 17, 17, 0));
+}
+
+.cta-bar--above-nav {
+  bottom: calc(var(--nav-h) + var(--safe-bottom));
+}
+
+.cta-bar--bottom {
+  bottom: 0;
+  padding-bottom: calc(var(--sp-3) + var(--safe-bottom));
+}
+
+/* ------------------------------ Toast ------------------------------ */
+.toast-region {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(var(--safe-top) + var(--sp-3));
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  padding: 0 var(--gutter);
+}
+
+.toast {
+  max-width: 420px;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.toast--error {
+  border-color: var(--danger);
+  color: var(--danger);
+}

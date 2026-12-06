@@ -1,0 +1,52 @@
+/* Identidade visual IRONLOG — tokens de design */
+:root {
+  /* Cores (especificação) */
+  --bg: #111111;
+  --surface: #202020;
+  --surface-2: #252525;
+  --surface-3: #2d2d2d;
+  --accent: #ff791f;
+  --accent-press: #e9680f;
+  --accent-soft: rgba(255, 121, 31, 0.12);
+  --accent-line: rgba(255, 121, 31, 0.45);
+  --on-accent: #111111;
+  --text: #ffffff;
+  --text-2: #a0a0a0;
+  --text-3: #6e6e6e;
+  --border: #2c2c2c;
+  --border-strong: #3a3a3a;
+  --danger: #ff5c4d;
+  --danger-soft: rgba(255, 92, 77, 0.12);
+
+  /* Tipografia */
+  --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 15px;
+  --fs-lg: 17px;
+  --fs-xl: 22px;
+  --fs-2xl: 28px;
+
+  /* Espaçamento (base 4) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* Raios */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  /* Layout */
+  --gutter: 16px;
+  --tap: 48px; /* alvo mínimo de toque */
+  --nav-h: 64px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --max-w: 560px;
+}

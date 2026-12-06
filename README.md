@@ -1,0 +1,67 @@
+# IRONLOG
+
+Diário pessoal de treinos de musculação. PWA mobile-first para Android, offline, com dados salvos apenas no aparelho.
+
+## Rodar
+
+```bash
+npm install
+npm run dev       # desenvolvimento (abre em http://localhost:5173)
+npm run build     # typecheck + build de produção em dist/
+npm run preview   # serve o build
+```
+
+Para testar no celular na mesma rede: `npm run dev -- --host` e abrir o IP exibido.
+
+## Estrutura
+
+```
+src/
+  app/            App (shell) e roteador por hash
+  components/
+    ui/           Button, Card/ListRow, NumberInput, Tag, Badge, Wordmark…
+    layout/       ScreenHeader, BottomNav, Toast
+  domain/         Modelos (types.ts) e regras de negócio puras
+                  (progressão de carga, resumo e duração de sessão)
+  data/           demo.ts — dados de demonstração da Etapa 1
+                  (será substituído pela persistência IndexedDB/Dexie)
+  features/       Uma pasta por tela: home, workouts, session, history, settings
+  lib/            Formatação pt-BR, parse numérico, hooks utilitários
+  styles/         tokens.css (identidade visual) e base.css
+```
+
+## Modelo de dados
+
+Entidades separadas com IDs próprios: `Workout` (ficha), `Exercise`, `Session`,
+`SessionExercise` (exercício executado), `SetEntry` (série) e `Settings`.
+
+Integridade histórica: `Session.workoutName` e `SessionExercise.exerciseName`
+são cópias feitas no momento do treino. Renomear ficha/exercício depois não
+altera o histórico. O vínculo com o cadastro fica em `workoutId`/`exerciseId`,
+usado para buscar a última execução.
+
+Exercício pulado (`skipped: true`) é diferente de exercício sem séries concluídas.
+
+## Decisões técnicas
+
+| Decisão | Motivo |
+|---|---|
+| Roteamento por hash (`#/historico/id`), sem biblioteca | Zero dependências, funciona offline em qualquer caminho, e o gesto "voltar" do Android navega entre telas. |
+| Fonte Inter empacotada (`@fontsource-variable/inter`) | Funciona offline; não depende do Google Fonts. |
+| Ícones `lucide-react` | Simples, consistentes, só os usados entram no bundle. |
+| CSS puro com tokens e um arquivo por componente/tela | Sem framework de CSS; identidade centralizada em `tokens.css`. |
+| Campos numéricos como `type="text"` + `inputMode` | Abre o teclado numérico, aceita vírgula decimal (62,5) e evita os problemas do `type="number"` no Android. |
+| Navegação inferior oculta na tela de treino | Mais espaço e foco no registro; botão fixo "Finalizar treino". |
+| Tocar no valor "Anterior" copia carga e reps para a série | Registro com um toque, sem preencher nada automaticamente. |
+| Sugestão de progressão só visual (↗ valor em laranja) | Nunca altera os campos; o usuário decide. |
+| Remover série remove a última | Simples e previsível com uma mão; valores de qualquer série podem ser corrigidos. |
+| Sem dia da semana associado às fichas | Opcional na especificação; a ficha é escolhida livremente e a sessão usa a data real. |
+
+## Etapas
+
+- [x] **Etapa 1** — Estrutura, identidade visual, navegação e telas com dados de demonstração
+- [ ] Etapa 2 — Fichas e exercícios (CRUD, ordenação)
+- [ ] Etapa 3 — Registro de treinos
+- [ ] Etapa 4 — Histórico e progressão
+- [ ] Etapa 5 — Persistência (IndexedDB) e backups JSON
+- [ ] Etapa 6 — PWA, offline e testes
