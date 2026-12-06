@@ -5,6 +5,7 @@ import '@fontsource-variable/inter';
 import './styles/tokens.css';
 import './styles/base.css';
 import { App } from './app/App';
+import { initPwa } from './app/pwa';
 import { StorageError } from './app/StorageError';
 import { db, requestPersistentStorage } from './db/db';
 
@@ -15,6 +16,7 @@ const root = createRoot(document.getElementById('root')!);
 db.open()
   .then(() => {
     void requestPersistentStorage();
+    initPwa();
     root.render(
       <StrictMode>
         <App />

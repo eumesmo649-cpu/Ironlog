@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { UpdateBanner } from './UpdateBanner';
 import { BottomNav } from '../components/layout/BottomNav';
 import { ToastProvider } from '../components/layout/Toast';
 import { HomeScreen } from '../features/home/HomeScreen';
@@ -43,6 +44,7 @@ export function App() {
   return (
     <ToastProvider>
       <div className="app">
+        {showNav && <UpdateBanner />}
         {renderRoute(route)}
         {showNav && tab && <BottomNav active={tab} />}
       </div>

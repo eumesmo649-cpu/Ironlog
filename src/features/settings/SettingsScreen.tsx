@@ -101,7 +101,7 @@ export function SettingsScreen() {
         <ListRow
           leading={<span className="set-icon"><Info size={20} /></span>}
           title="IRONLOG"
-          subtitle="Versão 0.5.0 · Diário de treino pessoal"
+          subtitle="Versão 1.0.0 · Diário de treino pessoal"
         />
       </section>
 

@@ -68,7 +68,23 @@ Exercício pulado (`skipped: true`) é diferente de exercício sem séries concl
 | Validação inclui integridade referencial (fichas, sessões, séries) e ids únicos | Impede restaurar um arquivo que deixaria o banco inconsistente. |
 | Confirmação mostra o conteúdo do arquivo vs. o aparelho e oferece "Salvar backup atual antes" | Restaurar é destrutivo; o usuário vê o impacto e pode se proteger. |
 | Sem token do GitHub no frontend | Backup remoto automático exigiria um intermediário seguro (função serverless); fica para o futuro. O código já isola backup em `src/db/backup.ts`. |
+| `vite-plugin-pwa` com `registerType: 'prompt'` | O app nunca recarrega sozinho no meio de um treino; aparece "Nova versão disponível" com botão Atualizar. |
+| Service Worker guarda só os arquivos do app (HTML/JS/CSS/fonte/ícones) | Treinos ficam no IndexedDB e nunca passam pelo cache; atualizar o app não toca nos dados. |
+| `base: './'` (caminhos relativos) | Funciona em qualquer endereço, inclusive na subpasta do GitHub Pages. |
+| Só os subconjuntos latinos da Inter vão para o cache | Português usa latin/latin-ext; economiza espaço sem perder caracteres. |
 | Sem dia da semana associado às fichas | Opcional na especificação; a ficha é escolhida livremente e a sessão usa a data real. |
+
+## Publicar e instalar
+
+O app é publicado automaticamente no GitHub Pages a cada envio para `main`
+(`.github/workflows/deploy.yml`). Configuração única no GitHub:
+**Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Endereço: `https://eumesmo649-cpu.github.io/Ironlog/`
+
+No Android (Chrome/Samsung Internet): abrir o endereço → menu ⋮ → **Instalar app**
+(ou "Adicionar à tela inicial"). Os dados ficam no aparelho; use sempre o mesmo
+endereço, pois o navegador guarda os dados separadamente por endereço.
 
 ## Etapas
 
@@ -77,4 +93,4 @@ Exercício pulado (`skipped: true`) é diferente de exercício sem séries concl
 - [x] **Etapa 3** — Registro de treinos (sessão salva a cada toque, retomável, finalizar com horários)
 - [x] **Etapa 4** — Histórico real, edição explícita de sessões passadas, referência e sugestão de progressão
 - [x] **Etapa 5** — Persistência completa, exportação e restauração JSON
-- [ ] Etapa 6 — PWA, offline e testes
+- [x] **Etapa 6** — PWA instalável, funcionamento offline, publicação no GitHub Pages e testes

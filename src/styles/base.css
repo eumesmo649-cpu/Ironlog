@@ -117,3 +117,19 @@ button:disabled {
   flex-direction: column;
   gap: var(--sp-2);
 }
+
+/* ------------------------------ Aviso de atualização ------------------------------ */
+.update-banner {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: calc(var(--safe-top) + var(--sp-2)) var(--gutter) var(--sp-2);
+  background: var(--surface-3);
+  border-bottom: 1px solid var(--accent-line);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
